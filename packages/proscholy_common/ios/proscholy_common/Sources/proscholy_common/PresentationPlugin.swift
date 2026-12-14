@@ -36,7 +36,7 @@ class PresentationPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
                 result(nil)
                 break
             case "isExternalScreenConnected":
-                result(UIScreen.screens.count > 1)
+                result(PresentationPlugin.isExternalDisplayConnected())
                 break
             case "transferData":
                 if let data = call.arguments as? String {
@@ -49,6 +49,10 @@ class PresentationPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
                 result(FlutterMethodNotImplemented)
                 break
         }
+    }
+
+    static func isExternalDisplayConnected() -> Bool {
+        UIApplication.shared.connectedScenes.contains { $0.session.role == .windowExternalDisplay }
     }
 
     private func startPresentation() {
@@ -135,7 +139,7 @@ class ExternalDisplayStreamHandler: NSObject, FlutterStreamHandler {
         NotificationCenter.default.addObserver(self, selector: #selector(sceneWillConnect), name: UIScene.willConnectNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(sceneDidDisconnect), name: UIScene.didDisconnectNotification, object: nil)
 
-        eventSink(UIScreen.screens.count > 1)
+        eventSink(PresentationPlugin.isExternalDisplayConnected())
 
         return nil
     }
