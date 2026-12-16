@@ -133,8 +133,13 @@ class PresentationPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
 class ExternalDisplayStreamHandler: NSObject, FlutterStreamHandler {
     private var eventSink: FlutterEventSink?
 
+    // since iOS 27 external display scene connects only for registered scene accessory, otherwise display is mirrored
+    private var sceneAccessoryRegistration: AnyObject?
+
     public func onListen(withArguments arguments: Any?, eventSink: @escaping FlutterEventSink) -> FlutterError? {
         self.eventSink = eventSink
+
+        registerSceneAccessory()
 
         NotificationCenter.default.addObserver(self, selector: #selector(sceneWillConnect), name: UIScene.willConnectNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(sceneDidDisconnect), name: UIScene.didDisconnectNotification, object: nil)
@@ -152,6 +157,22 @@ class ExternalDisplayStreamHandler: NSObject, FlutterStreamHandler {
         return nil
     }
 
+    private func registerSceneAccessory() {
+        guard #available(iOS 27.0, *), sceneAccessoryRegistration == nil else { return }
+
+        let windowScene = UIApplication.shared.connectedScenes.first { $0.session.role == .windowApplication } as? UIWindowScene
+
+        guard let viewController = windowScene?.keyWindow?.rootViewController else { return }
+
+        let configuration = UISceneConfiguration(name: "presentation", sessionRole: .windowExternalDisplayNonInteractive)
+        configuration.delegateClass = ExternalDisplaySceneDelegate.self
+
+        let registration = viewController.registerSceneAccessory(.externalNonInteractive(sceneConfiguration: configuration))
+        registration.isEnabled = true
+
+        sceneAccessoryRegistration = registration
+    }
+
     @objc func sceneWillConnect(notification: Notification) {
         guard let scene = notification.object as? UIWindowScene, scene.session.role == .windowExternalDisplay else { return }
 
@@ -163,4 +184,8 @@ class ExternalDisplayStreamHandler: NSObject, FlutterStreamHandler {
 
         eventSink?(false)
     }
+}
+
+class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
 }
