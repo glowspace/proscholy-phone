@@ -2,7 +2,7 @@ name: zpevnik
 
 publish_to: 'none'
 
-version: 3.4.2+201
+version: 3.4.3+202
 
 environment:
   sdk: ^3.8.0
