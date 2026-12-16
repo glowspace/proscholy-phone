@@ -4,3 +4,6 @@
 
 # upload key of zpevnik is kept in the repository root
 *.jks
+
+# Xcode builds of the apps
+apps/*/ios/build/
