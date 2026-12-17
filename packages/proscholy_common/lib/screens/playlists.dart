@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:proscholy_common/components/custom/back_button.dart';
-import 'package:proscholy_common/components/highlightable_widget.dart';
 import 'package:proscholy_common/components/navigation/hero_app_bar.dart';
 import 'package:proscholy_common/components/navigation/scaffold.dart';
 import 'package:proscholy_common/components/playlist/playlists_list_view.dart';
@@ -23,30 +23,34 @@ class PlaylistsScreen extends StatelessWidget {
           leading: context.isPlaylists ? const CustomBackButton() : null,
           titleSpacing: context.isPlaylists ? null : 2 * kDefaultPadding,
           title: const Text('Moje seznamy'),
-          actions: [
-            HighlightableWidget(
-              onTap: ExternalActionsService.instance.pickPlaylist,
-              padding: const EdgeInsets.symmetric(horizontal: 1.5 * kDefaultPadding),
-              icon: const Icon(Icons.file_open_outlined),
-            ),
-          ],
         ),
       ),
       floatingActionButton: LayoutBuilder(
-        builder: (_, constraints) => constraints.maxWidth > kTabletSizeBreakpoint
-            ? FloatingActionButton.extended(
-                heroTag: HeroTags.playlistsFAB,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-                icon: const Icon(Icons.add),
-                label: const Text('Vytvořit nový seznam'),
-                onPressed: () => PlaylistDialogsExtension.createPlaylistWithDialog(context),
-              )
-            : FloatingActionButton(
-                heroTag: HeroTags.playlistsFAB,
-                backgroundColor: Theme.of(context).colorScheme.surface,
-                child: const Icon(Icons.add),
-                onPressed: () => PlaylistDialogsExtension.createPlaylistWithDialog(context),
+        builder: (_, constraints) => Hero(
+          tag: HeroTags.playlistsFAB,
+          child: SpeedDial(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kDefaultRadius)),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            overlayColor: Colors.black,
+            overlayOpacity: 0.1,
+            spacing: kDefaultPadding / 2,
+            label: constraints.maxWidth > kTabletSizeBreakpoint ? const Text('Přidat seznam') : null,
+            icon: Icons.add,
+            activeIcon: Icons.close,
+            children: [
+              SpeedDialChild(
+                label: 'importovat existující',
+                onTap: ExternalActionsService.instance.pickPlaylist,
+                child: const Icon(Icons.file_open_outlined),
               ),
+              SpeedDialChild(
+                label: 'nový playlist',
+                onTap: () => PlaylistDialogsExtension.createPlaylistWithDialog(context),
+                child: const Icon(Icons.playlist_add),
+              ),
+            ],
+          ),
+        ),
       ),
       body: const Hero(
         tag: HeroTags.playlistsList,

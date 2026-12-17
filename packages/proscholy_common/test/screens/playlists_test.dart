@@ -82,11 +82,17 @@ void main() {
 
     await pumpApp(tester, appDependencies, route: '/playlists');
 
+    // label for importing playlist in test font doesn't fit on smaller phone
+    tester.view.physicalSize = const Size(1290, 2796);
+    await tester.pumpAndSettle();
+
     return appDependencies;
   }
 
   Future<void> createPlaylist(WidgetTester tester, String name) async {
     await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('nový playlist'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)), name);
@@ -270,7 +276,9 @@ void main() {
     FilePickerPlatform.instance = _FakeFilePicker(file);
     addTearDown(() => FilePickerPlatform.instance = filePicker);
 
-    await tester.tap(find.byIcon(Icons.file_open_outlined));
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('importovat existující'));
     await tester.pumpAndSettle();
   }
 
