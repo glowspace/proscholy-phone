@@ -1,5 +1,10 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:proscholy_common/components/playlist/playlist_button.dart';
 import 'package:proscholy_common/components/playlist/playlist_record_row.dart';
 import 'package:proscholy_common/components/playlist/playlist_row.dart';
@@ -12,6 +17,54 @@ import 'package:proscholy_common/providers/app_dependencies.dart';
 import 'package:proscholy_common/screens/playlist.dart';
 
 import '../utils.dart';
+
+final class _PickedFile extends PlatformFile {
+  final String content;
+
+  _PickedFile(this.content);
+
+  @override
+  String get name => 'Mše.json';
+
+  @override
+  Uri get uri => Uri.file(name);
+
+  @override
+  get xFile => throw UnimplementedError();
+
+  @override
+  int? lengthSync() => content.length;
+
+  @override
+  Future<int?> length() async => content.length;
+
+  @override
+  Future<Uint8List> readAsBytes() async => utf8.encode(content);
+
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(utf8.encode(content));
+}
+
+class _FakeFilePicker extends Fake with MockPlatformInterfaceMixin implements FilePickerPlatform {
+  final PlatformFile? file;
+
+  _FakeFilePicker(this.file);
+
+  @override
+  Future<PlatformFile?> pickFile({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async => file;
+}
 
 void main() {
   setUpAll(mockFirebase);
@@ -209,5 +262,42 @@ void main() {
     expect(find.text('Mše'), findsNothing);
     expect(store.box<Playlist>().get(2), isNull);
     expect(store.box<UserText>().isEmpty(), isTrue);
+  });
+
+  Future<void> importPlaylist(WidgetTester tester, PlatformFile? file) async {
+    final filePicker = FilePickerPlatform.instance;
+
+    FilePickerPlatform.instance = _FakeFilePicker(file);
+    addTearDown(() => FilePickerPlatform.instance = filePicker);
+
+    await tester.tap(find.byIcon(Icons.file_open_outlined));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('imports playlist from picked file', (tester) async {
+    final appDependencies = await pumpPlaylists(tester);
+
+    await importPlaylist(tester, _PickedFile('{"name": "Adorace", "records": []}'));
+
+    await tester.tap(find.text('Přidat'));
+    await tester.pumpAndSettle();
+
+    expect(appDependencies.store.box<Playlist>().getAll().map((playlist) => playlist.name), contains('Adorace'));
+  });
+
+  testWidgets('picked file that is not playlist shows error', (tester) async {
+    await pumpPlaylists(tester);
+
+    await importPlaylist(tester, _PickedFile('[{"name": "Weapon"}]'));
+
+    expect(find.text('Chyba při importu playlistu.'), findsOneWidget);
+  });
+
+  testWidgets('canceled picking does nothing', (tester) async {
+    await pumpPlaylists(tester);
+
+    await importPlaylist(tester, null);
+
+    expect(find.byType(Dialog), findsNothing);
   });
 }

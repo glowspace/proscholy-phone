@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:proscholy_common/components/custom/back_button.dart';
+import 'package:proscholy_common/components/highlightable_widget.dart';
 import 'package:proscholy_common/components/navigation/hero_app_bar.dart';
 import 'package:proscholy_common/components/navigation/scaffold.dart';
 import 'package:proscholy_common/components/playlist/playlists_list_view.dart';
@@ -7,6 +8,7 @@ import 'package:proscholy_common/components/playlist/dialog_extensions.dart';
 import 'package:proscholy_common/constants.dart';
 import 'package:proscholy_common/utils/extensions.dart';
 import 'package:proscholy_common/utils/hero_tags.dart';
+import 'package:proscholy_common/utils/services/external_actions.dart';
 
 class PlaylistsScreen extends StatelessWidget {
   const PlaylistsScreen({super.key});
@@ -21,6 +23,13 @@ class PlaylistsScreen extends StatelessWidget {
           leading: context.isPlaylists ? const CustomBackButton() : null,
           titleSpacing: context.isPlaylists ? null : 2 * kDefaultPadding,
           title: const Text('Moje seznamy'),
+          actions: [
+            HighlightableWidget(
+              onTap: ExternalActionsService.instance.pickPlaylist,
+              padding: const EdgeInsets.symmetric(horizontal: 1.5 * kDefaultPadding),
+              icon: const Icon(Icons.file_open_outlined),
+            ),
+          ],
         ),
       ),
       floatingActionButton: LayoutBuilder(

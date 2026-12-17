@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:adaptive_dialog/adaptive_dialog.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:proscholy_common/components/playlist/dialog_extensions.dart';
@@ -27,6 +28,12 @@ class ExternalActionsService {
     final playlistData = await channel.invokeMethod<String?>('getInitiallyOpenedFile');
 
     if (playlistData != null) _handleReceivedPlaylist(playlistData);
+  }
+
+  Future<void> pickPlaylist() async {
+    final file = await FilePicker.pickFile();
+
+    if (file != null) _handleReceivedPlaylist(utf8.decode(await file.readAsBytes(), allowMalformed: true));
   }
 
   Future<void> _handleOpenedFile(MethodCall methodCall) async {
