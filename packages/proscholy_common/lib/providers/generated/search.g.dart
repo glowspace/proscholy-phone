@@ -93,7 +93,7 @@ final class SearchedSongLyricsProvider
 }
 
 String _$searchedSongLyricsHash() =>
-    r'39e354c7c3687d2840db3fbe922cabaf22fefd0e';
+    r'01c173b6d4655622c7751472748de304b0d49f07';
 
 abstract class _$SearchedSongLyrics
     extends $Notifier<SearchedSongLyricsResult> {

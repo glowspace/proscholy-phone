@@ -30,4 +30,20 @@ void main() {
 
     expect((await container.read(songLyricsProvider.future)).map((songLyric) => songLyric.id), [1, 3]);
   });
+
+  test('song lyric is reloaded when it is updated', () async {
+    final appDependencies = await createAppDependencies();
+
+    await storeSongLyrics(appDependencies.store, [createSongLyric(id: 1, lyrics: 'tvá je síla')]);
+
+    final container = createContainer(appDependencies);
+
+    container.listen(songLyricProvider(1), (_, _) {});
+
+    expect(container.read(songLyricProvider(1))!.lyrics, 'tvá je síla');
+
+    await storeSongLyrics(appDependencies.store, [createSongLyric(id: 1, lyrics: 'Tvá je všechna moc')]);
+
+    await eventually(() => expect(container.read(songLyricProvider(1))!.lyrics, 'Tvá je všechna moc'));
+  });
 }

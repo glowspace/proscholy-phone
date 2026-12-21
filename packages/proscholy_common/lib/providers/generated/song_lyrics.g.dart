@@ -66,7 +66,7 @@ final class SongLyricProvider
   }
 }
 
-String _$songLyricHash() => r'cc851ffdfc3ce3c5239ce1f07bea15b9359e4f27';
+String _$songLyricHash() => r'af4fcd6e81adf457b92a97fc56c1860b887ab5d4';
 
 final class SongLyricFamily extends $Family
     with $FunctionalFamilyOverride<SongLyric?, int> {

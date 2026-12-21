@@ -15,7 +15,14 @@ part 'generated/song_lyrics.g.dart';
 SongLyric? songLyric(Ref ref, int id) {
   if (id == 0) return null;
 
-  return ref.read(appDependenciesProvider).store.box<SongLyric>().get(id);
+  final box = ref.read(appDependenciesProvider).store.box<SongLyric>();
+
+  final stream = box.query(SongLyric_.id.equals(id)).watch();
+  final subscription = stream.listen((_) => ref.invalidateSelf());
+
+  ref.onDispose(subscription.cancel);
+
+  return box.get(id);
 }
 
 // loading all song lyrics with their lyrics and externals would block the app, so they are loaded in another isolate
